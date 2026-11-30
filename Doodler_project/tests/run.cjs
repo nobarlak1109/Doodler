@@ -5,9 +5,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const socialBrowser = require('./social-browser.cjs');
-const browser = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const browser = process.env.CHROME_PATH || (process.platform === 'linux' ? '/usr/bin/chromium' : 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'little-draw-tests-'));
-const proc = spawn(browser, ['--headless', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', '--allow-file-access-from-files', '--user-data-dir=' + profile], { stdio: 'ignore', windowsHide: true });
+const proc = spawn(browser, ['--headless', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', '--allow-file-access-from-files', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore', windowsHide: true });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let socket;
 // An unresolved WebSocket promise alone may let Node exit successfully without checks.
@@ -96,7 +96,7 @@ async function main() {
     await send('Network.enable');
     await send('Network.setBlockedURLs', { urls: ['https://example.supabase.co/*'] });
     const fixture = await send('Page.addScriptToEvaluateOnNewDocument', { source: socialBrowser.init });
-    await send('Page.navigate', { url: pathToFileURL(path.join(__dirname, '..', 'index.html')).href + '?social-test=' + name + '#community' });
+    await send('Page.navigate', { url: pathToFileURL(path.join(__dirname, '..', 'index.html')).href + '?social-test=' + name + '#profiles' });
     await pause(300);
     const socialChecks = await evaluate(socialBrowser.check);
     console.log(name + ': PASS ' + socialChecks + ' community UI checks (mock REST)');

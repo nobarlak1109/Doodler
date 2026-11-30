@@ -66,9 +66,32 @@
       const term = query.normalize('NFKC').replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,40);
       return this.request('/rest/v1/profiles?order=handle&limit=30&or=' + encodeURIComponent(`(handle.ilike.*${term}*,display_name.ilike.*${term}*,bio.ilike.*${term}*)`));
     }
+    async followedProfiles(ids, query = '') {
+      this.requireUser();
+      const unique = [...new Set(ids)].filter(id => /^[0-9a-f-]{36}$/i.test(id));
+      if (!unique.length) return [];
+      const term = query.normalize('NFKC').replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,40);
+      const result = [];
+      for(let i=0;i<unique.length;i+=50) {
+        const chunk = unique.slice(i,i+50);
+        const rows = await this.request('/rest/v1/profiles?order=handle&limit=50&id=in.' + encodeURIComponent('('+chunk.join(',')+')') + '&or=' + encodeURIComponent(`(handle.ilike.*${term}*,display_name.ilike.*${term}*,bio.ilike.*${term}*)`));
+        result.push(...rows);
+      }
+      return result.sort((a,b)=>a.handle.localeCompare(b.handle));
+    }
     artworks({mine=false, owner=null, offset=0} = {}) {
       const filter = mine ? 'owner_id=eq.' + this.requireUser() : 'visibility=eq.public' + (owner ? '&owner_id=eq.' + encodeURIComponent(owner) : '');
       return this.request('/rest/v1/artworks?select=*,profiles!artworks_owner_id_fkey(display_name,handle),likes!likes_artwork_id_fkey(count)&' + filter + '&order=created_at.desc,id.desc&limit=12&offset=' + offset);
+    }
+    async artworkSources(ids) {
+      const owner=this.requireUser(), result=[];
+      const unique=[...new Set(ids.map(String))];
+      for(let i=0;i<unique.length;i+=50){
+        const chunk=unique.slice(i,i+50);
+        const rows=await this.request('/rest/v1/artworks?select=id,source_id,visibility&owner_id=eq.'+encodeURIComponent(owner)+'&source_id=in.'+encodeURIComponent('('+chunk.map(id=>JSON.stringify(id)).join(',')+')')+'&limit=50');
+        result.push(...rows);
+      }
+      return result;
     }
     async imageURL(path) {
       const data = await this.request('/storage/v1/object/sign/drawings/' + path.split('/').map(encodeURIComponent).join('/'), {method:'POST',body:{expiresIn:60}});

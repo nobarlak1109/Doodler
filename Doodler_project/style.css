@@ -44,3 +44,13 @@ footer{max-width:1060px;margin:auto;padding:16px 24px;display:flex;align-items:c
 #social-identity { overflow-wrap: anywhere; }
 #community .art-caption { overflow-wrap: anywhere; }
 #community { scroll-margin-top: 95px; }
+
+/* Account and community share the established compact square layout. */
+#account-status,#social-status{font-size:12px;margin-bottom:16px;overflow-wrap:anywhere}
+.community-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.community-section-heading .card-actions{padding:0}.following-filter{display:inline-flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;min-height:34px}.following-filter input{accent-color:var(--accent);width:16px;height:16px}
+#social-feed-label{font-size:12px;margin-bottom:12px}#social-account-connected{padding-bottom:24px}#cloud-guest-note{font-size:12px}#cloud-collection{margin-top:18px}
+#social-account-connected input,#social-account-connected select{max-width:100%;min-width:0}
+@media(max-width:620px){#profiles>.section-intro{flex-wrap:wrap;align-items:flex-start}.community-section-heading{gap:8px}.following-filter{font-size:11px}}
+
+.local-sharing{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:#fafaf8}.local-sharing>span{font-size:11px;color:var(--muted)}.local-sharing .tool{white-space:normal;text-align:left}.local-sharing.is-public>span{color:var(--accent);font-weight:600}.local-sharing.is-public .tool{border-color:var(--accent)}.local-sharing .tool:disabled{opacity:.55;cursor:wait}

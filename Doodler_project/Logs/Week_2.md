@@ -154,3 +154,30 @@ Detailed setup instructions remain in [backend/SETUP.md](../backend/SETUP.md). T
 - Updated README and TODO; preserved Logs/Week_1.md. Browser screenshots were refreshed by the existing runner.
 - Verification: node --check script.js passed. node tests/run.cjs passed 58 drawing/topic checks and 22 mock-community checks at both desktop and mobile sizes, native pointer capture, and existing direct-route/layout checks. Visually checked the mobile banner screenshot. Chrome disconnected inside the sandbox; the approved rerun outside it passed with an isolated temporary profile.
 - No deployment or backend changes were performed. The external form was linked as supplied; no survey response was submitted.
+
+
+## 2026-12-01 — My Profile and Community organization
+
+- Renamed #profiles to 내 프로필 and moved existing auth/member/profile/import controls there. Cloud collection, visibility controls and deletion render only there; local collection remains available at #mine and linked from the account page.
+- Moved original example/remote profile discovery into #community. Preserved search/reset/empty states, example detail previews offline, remote public-artwork links and follow controls. Added followed-only filter; direct ID batches avoid dropping followed users outside the first 30 search results. Guests see login guidance and empty following lists. Unfollow refreshes the filtered list.
+- Kept shared gallery rendering/pagination logic in one panel, mounted in the correct account/public host by feed type. Route changes queued during a request are applied afterward. Busy and status indicators cover both pages. Logout/expired-session cleanup moves the panel out of the account page and clears private content.
+- Preserved backend SQL/config and existing drawing/topic/local-storage behavior. No live remote writes were performed.
+- Updated smoke markup/tests, REST fixture and API assertions; browser runner supports CHROME_PATH/Linux and an explicit startup tab while retaining Windows support.
+- Verification: JavaScript syntax checks and 12 API tests pass. Isolated Chromium tests pass 58 existing drawing/topic checks and 28 mock social UI checks at both 1280x900 and 390x844, native mouse/touch capture and direct route/overflow checks. Configured guest account/community layouts were also captured for internal review. Browser testing caught an obsolete search-container reference in logout; fixed and reran the full suite successfully.
+- Existing screenshots in the source archive remain historical reference assets; newly captured review screenshots are not included as deliverables. Real backend two-account checks, real devices, Edge and full accessibility audit remain pending.
+
+
+## 2026-12-01 — Visibility controls on local drawing cards
+
+- Added a per-card sharing state and direct public/private button in #mine using the existing compact card style. Guests are directed to My Profile; offline use still keeps artwork local.
+- Added owner-scoped source-ID lookup in batches of 50, with quoted and encoded IDs. State comes from the server rather than local visibility flags; unknown/error states are explicit and retry only reads. Returning to the local collection refreshes server state, and logout clears account-specific labels.
+- First confirmed publication uploads only the selected drawing and caption. Existing remote copies change visibility without duplicate upload. Making a public drawing private updates server visibility; local original/export/deletion behavior remains independent. Every write rechecks server state, including after an ambiguous upload failure.
+- Preserved existing drawing/session logic and backend/config. Added targeted fixture tests for initial publication/cancel/private/republish, no duplication, external changes on route return, failed status retry, failed upload preservation and logout.
+- Verification: JavaScript syntax checks pass; 13 API checks pass; full Chromium suite passes 58 drawing/topic checks and 40 mock social UI checks per desktop/mobile viewport, plus native pointer and route/layout checks. Mobile card layout additionally captured and inspected internally. No real server writes or two-account live checks performed; archive screenshot references remain historical.
+
+## 2026-12-01 — Updated archive integrated into workspace
+
+- Compared the supplied convenience-update ZIP against the workspace. Pre-existing tracked differences were line endings only; backed up the workspace to a temporary review directory before applying the 13 files with content changes. Left Week_1.md, root README, topics, references, backend SQL/configuration, and project working instructions untouched.
+- Incorporated My Profile/Community organization, followed-profile filtering, local-card visibility controls, associated documentation, and regression checks. Refreshed browser screenshots using the integrated test runner and visually reviewed the mobile Community capture.
+- Local verification: syntax checks passed for topics.js, script.js, social-api.js, and social-ui.js; all 13 API tests passed. Windows Chrome passed 58 drawing/topic checks and 40 mock community checks at each desktop/mobile viewport, native mouse/touch input, and route/layout checks.
+- No deployment or live backend writes performed. Live two-account permissions, physical devices, Edge, and full accessibility acceptance remain pending.

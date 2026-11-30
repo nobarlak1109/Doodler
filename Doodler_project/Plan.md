@@ -104,3 +104,11 @@ The local workspace now includes bucket fill, spray, line/circle/rectangle outli
 ## Optional community foundation — 2026-11-10
 
 Stage B now has a prepared Supabase migration and an optional Community tab for email identity, profiles, explicit private/public drawing import, a paginated gallery, likes, and follows. The existing offline drawing flow and example pages remain available. Supabase is the initial implementation choice alongside Vercel; project connection, migration execution, live access-rule checks, team operation, moderation, authoritative topics, and the following feed remain incomplete. See backend/SETUP.md and T12–T17/T26. Local and mocked tests do not establish live-service acceptance.
+
+## Account/community organization — 2026-12-01
+
+Keep #profiles as the account route, labeled 내 프로필, containing auth/profile editing/cloud imports and collection. Keep #community as discovery: the existing profile search plus a followed-only filter and public artwork. Preserve the standalone local collection and sample gallery. No backend schema or publication policy changes are part of this patch.
+
+## Direct local collection publication — 2026-12-01
+
+The local collection now offers an explicit per-artwork public/private control. First publication uploads only the chosen artwork after confirmation. Existing cloud copies change visibility without duplicate uploads. Local storage remains independent, and server state is authoritative for visibility.

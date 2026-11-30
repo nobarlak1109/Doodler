@@ -90,3 +90,7 @@ Completed local tasks were checked using the Chrome harness and native pointer c
 - [x] **T30: Project introduction.** Add a compact page based on Plan.md covering the university-student objective, usage, developers/GIST service learning, current local scope, and planned social/game direction.
 
 Latest local evidence (2026-11-16): 58 drawing/topic checks and 22 mock-community checks per desktop/mobile viewport, native pointer checks, and direct route checks. Both topics.js and script.js syntax checks pass. The previous 11 social API checks include explicit foreign-key joins; the previous live anonymous artwork query succeeded. Two-account permissions remain unverified. See Logs/Week_2.md.
+
+- [x] **T31: Account/community usability reorganization (2026-12-01).** Moved login/signup, profile editing, explicit uploads and cloud collection into My Profile; moved discovery into Community; added followed-only profile filtering independent of the all-profile 30-row limit. Existing local collection retained. API (12), drawing/topic (58 per viewport), mock social UI (28 per viewport), and native input checks pass. Live two-account acceptance remains open.
+
+- [x] **T32: Local artwork card visibility controls.** Owner-scoped source lookup and per-card public/private transition, explicit first publication, session-aware labels and retry state. No automatic upload. New and regression mock-browser/API checks included; live two-account acceptance remains open.

@@ -101,3 +101,21 @@ test('delete hides metadata first, reports storage cleanup failure, rejects othe
   await assert.rejects(api.removeArtwork({owner_id:'other'}),/내 그림/);
   assert.equal(calls.length,2);
 });
+test('followed profile search queries followed IDs directly, skips empty lists, and batches over 30 users',async () => {
+  const {api,calls}=client(()=>ok([]));
+  assert.deepEqual(await api.followedProfiles([],''),[]);assert.equal(calls.length,0);
+  const ids=Array.from({length:65},(_,i)=>'22222222-2222-4222-8222-'+String(i).padStart(12,'0'));
+  await api.followedProfiles(ids,'leaf');assert.equal(calls.length,2);
+  const first=new URL(calls[0].url),second=new URL(calls[1].url);
+  assert.equal(first.searchParams.get('limit'),'50');assert(first.searchParams.get('id').includes(ids[49]));assert(second.searchParams.get('id').includes(ids[64]));
+});
+
+test('local source lookup is owner-scoped, safely quotes IDs, and batches without a 12-row gallery limit',async () => {
+  const {api,calls}=client(()=>ok([]));
+  assert.deepEqual(await api.artworkSources([]),[]);assert.equal(calls.length,0);
+  await api.artworkSources(Array.from({length:60},(_,i)=>i===0?'a,b"(x)':String(i)));
+  assert.equal(calls.length,2);
+  const u=new URL(calls[0].url);assert.equal(u.searchParams.get('owner_id'),'eq.'+owner);
+  assert.equal(u.searchParams.get('select'),'id,source_id,visibility');assert.equal(u.searchParams.get('limit'),'50');
+  assert.equal(u.searchParams.get('source_id'),'in.('+Array.from({length:50},(_,i)=>JSON.stringify(i===0?'a,b"(x)':String(i))).join(',')+')');
+});
