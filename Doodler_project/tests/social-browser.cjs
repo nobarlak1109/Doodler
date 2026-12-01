@@ -10,7 +10,8 @@ exports.init = `(${function () {
     const u = new URL(url), path = u.pathname, method = options.method || 'GET';
     const body = typeof options.body === 'string' ? JSON.parse(options.body) : {};
     let data = {};
-    if (path.endsWith('/token')) data = {access_token:'fixture',refresh_token:'refresh',expires_in:3600,user:{id:owner,email:'test@example.com'}};
+    if(state.expireNext){state.expireNext=false;return new Response(JSON.stringify({message:'session expired'}),{status:401});}
+    if (path.endsWith('/token')) data = {access_token:'fixture',refresh_token:'refresh',expires_in:3600,user:{id:body.email==='other@example.com'?other:owner,email:body.email||'test@example.com'}};
     else if (path.endsWith('/profiles')) {
       if (method === 'POST') state.profiles = [body];
       else {
@@ -51,15 +52,26 @@ exports.check = `(${async function () {
   assert(el('profiles').contains(el('social-auth'))&&el('profiles').contains(el('social-upload')),'auth and upload moved');
   assert(!el('community').contains(el('social-auth'))&&!el('community').contains(el('social-profile'))&&!el('community').contains(el('social-upload')),'community has no account controls');
   assert(el('community').contains(el('profile-search')),'search relocated');
+  assert(!el('gallery')&&!document.querySelector('[data-page="gallery"]'),'example gallery removed');
+  const guestCanvas=document.createElement('canvas');guestCanvas.width=10;guestCanvas.height=10;
+  saved=[{id:'guest-seed',image:guestCanvas.toDataURL(),date:new Date().toISOString(),title:'Guest original',caption:'guest',mode:'daily',topicId:'guest',day:dayKey()}];
+  persist('jogak-drawings',saved);
+  function draft(caption){resetCanvas();ctx.fillStyle='#292b36';ctx.fillRect(5,5,15,15);hasDrawing=true;startTimer();el('caption').value=caption;saveDraft();}
+  draft('guest draft');
   const auth=el('social-auth');auth.elements.email.value='test@example.com';auth.elements.password.value='password123';
   socialFixture.failFeed=true;auth.requestSubmit();await wait();
   assert(!el('social-member').hidden&&auth.elements.password.value==='','login and password clearing');
+  assert(saved.length===0&&!hasDrawing,'account excludes guest drawings and draft');
   assert(el('account-status').textContent.includes('로그인했습니다.')&&el('account-status').textContent.includes('gallery unavailable'),'feed failure preserves login');
   socialFixture.failFeed=false;el('social-mine').click();await wait();
+  const oldConfirm=window.confirm;window.confirm=()=>false;el('guest-artwork').value='guest-seed';el('guest-import').requestSubmit();await wait();
+  assert(saved.length===0,'cancelled guest copy preserves account');
+  window.confirm=()=>true;el('guest-import').requestSubmit();await wait();window.confirm=oldConfirm;
+  assert(saved.length===1&&saved[0].ownerId===collectionOwner&&readStore('jogak-drawings',[]).length===1&&socialFixture.artworks.length===0,'guest copy requires selection, retains original, no upload');
   const profile=el('social-profile');profile.elements.handle.value='tester';profile.elements.display_name.value='내 이름';profile.elements.bio.value='<img src=x onerror=alert(1)>';profile.requestSubmit();await wait();
   assert(socialFixture.profiles[0].display_name==='내 이름','profile save');
   const c=document.createElement('canvas');c.width=10;c.height=10;
-  saved.push({id:'social-1',image:c.toDataURL(),title:'내 그림',caption:'<script>example</script>',topicId:'garden',mode:'daily',day:'2026-11-09'});
+  saved.push({id:'social-1',image:c.toDataURL(),date:'2026-11-09T00:00:00Z',title:'내 그림',caption:'<script>example</script>',topicId:'garden',mode:'daily',day:'2026-11-09'});
   window.dispatchEvent(new HashChangeEvent('hashchange'));await wait();el('social-local').value='social-1';
   el('social-upload').requestSubmit();await wait();
   assert(socialFixture.artworks.length===1&&socialFixture.artworks[0].visibility==='private','private explicit upload');
@@ -117,11 +129,30 @@ exports.check = `(${async function () {
   socialFixture.failUpload=true;failedPanel().querySelector('button').click();await wait();
   assert(!socialFixture.artworks.some(art=>art.source_id==='social-failed')&&saved.some(e=>e.id==='social-failed'),'card failed upload preserves local');
   socialFixture.failUpload=false;window.confirm=confirm;
+  persist(collectionKey('jogak-drawings'),saved);draft('account A draft');
+  const aIds=saved.map(entry=>entry.id),aOwner=collectionOwner;
   el('social-logout').click();await wait();assert(el('social-member').hidden&&!el('social-auth').hidden,'logout retained');
-  assert(el('mine-grid').querySelector('.local-sharing button').textContent==='로그인하고 공개하기','logout clears per-account visibility');
+  assert(el('mine-grid').querySelector('.local-sharing button').textContent==='내 프로필에서 로그인','logout clears per-account visibility');
+  assert(saved.length===1&&saved[0].id==='guest-seed'&&el('caption').value==='guest draft'&&hasDrawing,'logout restores only guest originals and guest draft');
   assert(!el('cloud-feed-host').contains(el('social-artworks')),'logout clears private collection');
   await route('community');el('following-only').checked=true;el('following-only').dispatchEvent(new Event('change'));await wait();
   assert(el('profile-grid').children.length===0&&el('profile-empty').textContent.includes('로그인'),'guest followed list asks login');
+  await route('profiles');auth.elements.email.value='other@example.com';auth.elements.password.value='password123';auth.requestSubmit();await wait();
+  assert(collectionOwner!==aOwner&&saved.length===0&&!hasDrawing,'second account has no first account drawings or draft');
+  assert(el('social-local').options.length===1&&!el('mine-grid').querySelector('.art-card'),'second account upload selector and cards isolated');
+  draft('account B completed');finish();await wait();
+  assert(saved.length===1&&saved[0].ownerId===collectionOwner,'completed drawing attributed to second account');
+  const bOwner=collectionOwner,bId=saved[0].id;
+  draft('account B draft');await route('profiles');el('social-logout').click();await wait();
+  // Simulate a fresh page's empty in-memory cache: reloads must use owner-scoped keys.
+  collectionCache.clear();auth.elements.email.value='test@example.com';auth.elements.password.value='password123';auth.requestSubmit();await wait();
+  assert(collectionOwner===aOwner&&aIds.every(id=>saved.some(entry=>entry.id===id))&&!saved.some(entry=>entry.id===bId),'first account records persist independently');
+  assert(hasDrawing&&el('caption').value==='account A draft','first account draft restored from its scoped key');
+  assert(readStore('jogak-drawings:account:'+bOwner,[]).some(entry=>entry.id===bId)&&readStore('jogak-draft:account:'+bOwner,null)?.caption==='account B draft','second account records and draft stay intact');
+  await route('mine');el('mine-grid').querySelector('.card-actions button:last-child').click();
+  // Simulate authentication revocation during a read; cleanup must hide the old account.
+  socialFixture.expireNext=true;await route('profiles');el('social-mine').click();await wait();
+  assert(collectionOwner===null&&!el('delete-dialog').open&&saved.every(entry=>entry.id==='guest-seed'),'revoked session clears account records and pending dialogs');
   assert(document.documentElement.scrollWidth<=innerWidth,'mobile layout');
   return checks;
 }.toString()})()`;

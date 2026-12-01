@@ -83,7 +83,7 @@ async function main() {
       console.log(name + ': native pointer and capture PASS');
     }
     await evaluate('resetCanvas()');
-    for (const page of ['gallery', 'mine', 'profiles', 'community', 'about']) {
+    for (const page of ['mine', 'profiles', 'community', 'about']) {
       await send('Page.navigate', { url: pathToFileURL(path.join(__dirname, '..', 'index.html')).href + '#' + page });
       await pause(200);
       const layout = await evaluate(`({visible:!document.querySelector('#${page}').hidden,width:innerWidth,content:document.documentElement.scrollWidth,headerTop:document.querySelector('.header').getBoundingClientRect().top})`);

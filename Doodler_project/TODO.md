@@ -6,7 +6,7 @@ Last reviewed: 2026-11-16. See [Logs/Week_2.md](Logs/Week_2.md) for local/commun
 
 Help university students practice imagination through short, approachable drawing activities. The current temporary working title is **낙서장**, as requested by the user. The final name remains open.
 
-The static Korean-language app works offline without dependencies. Supabase public configuration is now present and the corrected public artwork query has passed a live read-only check. Top profile search uses remote profiles when configured; the original Gallery remains a sample. Local drawings/drafts remain browser-specific; explicit Community uploads form a separate cloud collection. Full two-account live acceptance remains pending.
+The static Korean-language app works offline without dependencies. Supabase public configuration is present and the corrected public artwork query has passed a live read-only check. Community uses remote profiles and public artwork when configured; the sample Gallery tab has been removed. Local drawings/drafts are browser-specific and separated by signed-in account, with historical/signed-out work retained in shared device storage. Explicit uploads form a separate account-owned cloud collection. Full two-account live acceptance remains pending.
 
 ## Completed in source
 
@@ -15,8 +15,8 @@ The static Korean-language app works offline without dependencies. Supabase publ
 - [x] Six colors, brush width, eraser, undo (up to 12 snapshots), and confirmed clear.
 - [x] Three-minute timer beginning with the first stroke, continuing across app screens, and automatic completion.
 - [x] Manual completion and local saved-artwork collection with dates.
-- [x] Sample gallery with locally persisted like selections.
-- [x] Responsive drawing/gallery/collection screens, empty state, navigation, and basic accessibility attributes.
+- [x] Sample gallery with locally persisted like selections (retired 2026-12-01; use Community).
+- [x] Responsive drawing/community/collection screens, empty state, navigation, and basic accessibility attributes.
 - [x] README explaining offline use and local storage limitations.
 
 Baseline features were reviewed in source; the current app subsequently passed the Chrome checks recorded in Logs/Week_2.md. Physical-device and accessibility acceptance remain open.
@@ -97,3 +97,5 @@ Latest local evidence (2026-11-16): 58 drawing/topic checks and 22 mock-communit
 - [x] **T32: Local artwork card visibility controls.** Owner-scoped source lookup and per-card public/private transition, explicit first publication, session-aware labels and retry state. No automatic upload. New and regression mock-browser/API checks included; live two-account acceptance remains open.
 
 - [x] **T33: Touch drawing and phone/tablet layouts (2026-12-01).** Surface-scoped native gesture prevention preserves vertical drawing and outside page scrolling. Enlarged touch controls, tablet canvas and wrapping navigation/search. Chrome passes 58 drawing/topic and 40 mock community checks at six desktop/phone/tablet sizes; five touch sizes additionally pass vertical stroke, multitouch, cancellation, page scrolling and stylus checks. API tests (13) pass. Physical Safari/Android devices and full T01/T06 acceptance remain open; see Logs/Week_2.md.
+
+- [x] **T34: Remove sample Gallery and separate local artwork ownership (2026-12-01).** Removed the example tab/page/renderer/likes state; legacy gallery links open Community. Signed-in local drawings, drafts and completion markers use account-scoped keys and new drawings record ownerId. Logout/session expiry switch to shared device records, cancel pending recovery and close old dialogs. Historical/signed-out records are retained; a confirmed selected-copy action in My Profile assigns only the chosen local copy to the current account without uploading. Two-account mock UI, draft restoration, persisted scoped records and session expiry are covered; live two-account access checks remain open.

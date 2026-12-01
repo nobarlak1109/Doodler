@@ -41,8 +41,8 @@
       const label=panel.querySelector('span'), control=panel.querySelector('button');
       const member=Boolean(api.session), known=member&&sharingOwner===api.session.user.id;
       const art=known?sharingRows.get(panel.dataset.sourceId):null;
-      label.textContent=!member?'나만 보기 · 이 브라우저':!known?(sharingError?'공개 상태 확인 실패':'공개 상태 확인 중…'):art?(art.visibility==='public'?'커뮤니티 전체 공개':'나만 보기 · 클라우드 보관'):'나만 보기 · 이 브라우저';
-      control.textContent=!member?'로그인하고 공개하기':!known?(sharingError?'다시 확인':'확인 중…'):art?.visibility==='public'?'나만 보기로 전환':'커뮤니티 전체 공개';
+      label.textContent=!member?'기기 공용 보관 · 로그아웃 상태':!known?(sharingError?'공개 상태 확인 실패':'공개 상태 확인 중…'):art?(art.visibility==='public'?'커뮤니티 전체 공개':'나만 보기 · 클라우드 보관'):'나만 보기 · 이 브라우저';
+      control.textContent=!member?'내 프로필에서 로그인':!known?(sharingError?'다시 확인':'확인 중…'):art?.visibility==='public'?'나만 보기로 전환':'커뮤니티 전체 공개';
       control.disabled=busy||(member&&!known&&!sharingError);
       control.setAttribute('aria-label',(panel.dataset.title||'그림')+' · '+control.textContent);
       panel.classList.toggle('is-public',art?.visibility==='public');
@@ -72,7 +72,7 @@
     const label=document.createElement('span');label.setAttribute('role','status');
     const control=document.createElement('button');control.className='tool';control.type='button';
     control.onclick=()=>{
-      if(!api.session){location.hash='profiles';toast('내 프로필에서 로그인한 뒤 공개할 수 있습니다.');return;}
+      if(!api.session){location.hash='profiles';toast('로그인 후 내 프로필에서 이전 기기 그림을 가져올 수 있습니다.');return;}
       const retryOnly=sharingOwner!==api.session.user.id;
       run(async()=>{
         // Read the owner-scoped server state again before writing, including after a failed upload.
@@ -108,9 +108,28 @@
     el('cloud-guest-note').hidden = member;
     el('social-identity').textContent = member ? api.session.user.email : '';
     sharingOwner=null; sharingRows.clear(); sharingError=false;
+    setLocalAccount(api.session?.user.id);
     renderMine();
     localOptions();
+    const guestDrawings=collectionCache.get(null)?.saved || loadDrawings(readStore('jogak-drawings',[]));
+    el('guest-artwork').replaceChildren(new Option('그림 선택',''));
+    guestDrawings.forEach(entry=>el('guest-artwork').add(new Option(`${entry.day} · ${entry.title}`,String(entry.id))));
+    el('guest-import').hidden=!member || !guestDrawings.length;
   }
+  el('guest-import').onsubmit=event=>{
+    event.preventDefault();
+    run(async()=>{
+      const owner=api.requireUser();
+      const drawings=collectionCache.get(null)?.saved || loadDrawings(readStore('jogak-drawings',[]));
+      const entry=drawings.find(item=>String(item.id)===el('guest-artwork').value);
+      if(!entry)throw Error('가져올 그림을 선택하세요.');
+      if(saved.some(item=>String(item.id)===String(entry.id)))throw Error('이미 내 기록에 있는 그림입니다.');
+      if(!window.confirm('내가 그린 그림인가요? 선택한 그림과 메모를 현재 계정의 이 브라우저 기록에 복사합니다.'))return;
+      const next=[{...entry,ownerId:owner},...saved];
+      if(!persist(collectionKey('jogak-drawings'),next))throw Error('복사본을 저장하지 못했습니다. 기기 공용 원본은 유지됩니다.');
+      saved=next;renderMine();localOptions();status('선택한 그림을 내 기록에 복사했습니다. 서버에는 업로드하지 않았습니다.');
+    });
+  };
   async function loadProfile() {
     el('social-profile').reset();
     const [profile] = await api.myProfile();

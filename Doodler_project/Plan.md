@@ -107,8 +107,12 @@ Stage B now has a prepared Supabase migration and an optional Community tab for 
 
 ## Account/community organization — 2026-12-01
 
-Keep #profiles as the account route, labeled 내 프로필, containing auth/profile editing/cloud imports and collection. Keep #community as discovery: the existing profile search plus a followed-only filter and public artwork. Preserve the standalone local collection and sample gallery. No backend schema or publication policy changes are part of this patch.
+Keep #profiles as the account route, labeled 내 프로필, containing auth/profile editing/cloud imports and collection. Keep #community as discovery: the existing profile search plus a followed-only filter and public artwork. Preserve the standalone local collection. The example Gallery tab has been removed in the later ownership update below. No backend schema or publication policy changes are part of this patch.
 
 ## Direct local collection publication — 2026-12-01
 
 The local collection now offers an explicit per-artwork public/private control. First publication uploads only the chosen artwork after confirmation. Existing cloud copies change visibility without duplicate uploads. Local storage remains independent, and server state is authoritative for visibility.
+
+## Account ownership and gallery removal — 2026-12-01
+
+Community is the shared artwork destination; remove the example Gallery tab and route old gallery links to Community. Scope local drawings, drafts and completion markers by the authenticated account ID. Preserve signed-out and historical work separately as shared device records, with explicit selected copying to an account rather than guessed ownership. Uploaded artwork already has a server-checked owner_id. Keep local account separation distinct from server access controls and cross-device cloud storage.
