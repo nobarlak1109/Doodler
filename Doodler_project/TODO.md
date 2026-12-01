@@ -29,6 +29,7 @@ Baseline features were reviewed in source; the current app subsequently passed t
 - [x] **T04: Protect unfinished work.** Add draft recovery and a warning when leaving with unsaved work; explain storage failure clearly. Acceptance: a reload can recover the drawing, topic, and appropriate timer state under the agreed timer policy.
 - [x] **T05: Allow artwork export and deletion.** Provide PNG download and confirmed removal from the local collection. Acceptance: exported art matches the canvas, deleting one item preserves other items, and persistence failures are communicated.
 - [ ] **T06: Check accessibility and mobile usability.** Check keyboard controls, focus after navigation/dialog actions, contrast, touch target sizes, and instructions for the drawing surface. Document the limitations of a pointer-based canvas.
+  - 2026-12-01: Added surface-scoped touch scrolling prevention, larger coarse-pointer controls and input text, full-width portrait-tablet drawing, and phone/tablet portrait/landscape regression coverage. Physical-device Safari/Android and full accessibility acceptance remain open; see Logs/Week_2.md for automated results.
 
 ## P1 — Complete the recurring drawing activity
 
@@ -94,3 +95,5 @@ Latest local evidence (2026-11-16): 58 drawing/topic checks and 22 mock-communit
 - [x] **T31: Account/community usability reorganization (2026-12-01).** Moved login/signup, profile editing, explicit uploads and cloud collection into My Profile; moved discovery into Community; added followed-only profile filtering independent of the all-profile 30-row limit. Existing local collection retained. API (12), drawing/topic (58 per viewport), mock social UI (28 per viewport), and native input checks pass. Live two-account acceptance remains open.
 
 - [x] **T32: Local artwork card visibility controls.** Owner-scoped source lookup and per-card public/private transition, explicit first publication, session-aware labels and retry state. No automatic upload. New and regression mock-browser/API checks included; live two-account acceptance remains open.
+
+- [x] **T33: Touch drawing and phone/tablet layouts (2026-12-01).** Surface-scoped native gesture prevention preserves vertical drawing and outside page scrolling. Enlarged touch controls, tablet canvas and wrapping navigation/search. Chrome passes 58 drawing/topic and 40 mock community checks at six desktop/phone/tablet sizes; five touch sizes additionally pass vertical stroke, multitouch, cancellation, page scrolling and stylus checks. API tests (13) pass. Physical Safari/Android devices and full T01/T06 acceptance remain open; see Logs/Week_2.md.

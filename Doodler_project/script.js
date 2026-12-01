@@ -79,7 +79,15 @@ function previewShape(end) {
   else ctx.rect(origin.x,origin.y,dx,dy);
   ctx.stroke();
 }
+// Cancel native touch panning before it can take ownership of a drawing gesture.
+// Touch events keep their original target when a finger leaves the canvas, so
+// this also covers strokes crossing its edge without locking page scrolling.
+const drawingSurface=canvas.closest('.canvas-wrap');
+for(const name of ['touchstart','touchmove'])drawingSurface.addEventListener(name,event=>{
+  if(event.cancelable)event.preventDefault();
+},{passive:false});
 canvas.addEventListener('pointerdown',event=>{
+  if(event.cancelable)event.preventDefault();
   if(event.button!==0||drawing)return;
   if(timerId&&Date.now()>=deadline){tick();return;}
   if(!deadline&&session.mode==='daily'){session.day=dayKey();session.topic=dailyTopic();updatePrompt();}
@@ -95,7 +103,9 @@ canvas.addEventListener('pointerdown',event=>{
   startTimer();
 });
 canvas.addEventListener('pointermove',event=>{
-  if(!drawing||event.pointerId!==pointerId)return;const next=point(event);
+  if(!drawing||event.pointerId!==pointerId)return;
+  if(event.cancelable)event.preventDefault();
+  const next=point(event);
   if(shapeTools.has(tool))previewShape(next);
   else if(tool==='spray')spray(next);
   else stroke(previous,next);

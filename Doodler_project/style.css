@@ -9,7 +9,7 @@ nav{display:flex;align-self:stretch;gap:24px}nav a{display:flex;align-items:cent
 main{max-width:1060px;margin:auto;padding:0 24px;min-height:calc(100vh - 122px)}
 h1,h2,p{margin:0}h1{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1.35}h2{font-size:16px;font-weight:700;letter-spacing:-.4px}p{color:var(--muted);line-height:1.65}.eyebrow,.tiny-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.2px}.intro{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0 18px}.intro h1{margin-top:4px}.daily-status{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;border-bottom:1px solid var(--line);padding:7px 0}.daily-status:hover{border-color:var(--ink)}
 .drawing-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:start}.studio{border:1px solid var(--ink);background:white;min-width:0}.canvas-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);background:#fafaf8}.canvas-heading>span:first-child{min-width:0;display:flex;align-items:center;gap:12px}.canvas-heading strong{font-size:12px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}.timer{flex-shrink:0;font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.timer.urgent{color:#bd352d}
-.canvas-wrap{position:relative;margin:8px}canvas{display:block;width:100%;height:auto;aspect-ratio:1000/680;background:white;touch-action:none;cursor:crosshair}#canvas-hint{position:absolute;pointer-events:none;top:48%;width:100%;text-align:center;color:#888c86;font-size:12px}
+.canvas-wrap{position:relative;margin:8px;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{display:block;width:100%;height:auto;aspect-ratio:1000/680;background:white;touch-action:none;cursor:crosshair}#canvas-hint{position:absolute;pointer-events:none;top:48%;width:100%;text-align:center;color:#888c86;font-size:12px}
 .tools{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}.colors{display:flex;gap:6px}.swatch{width:24px;height:24px;border:3px solid white;outline:1px solid #d7dad4;padding:0}.swatch.selected{outline:2px solid var(--ink);outline-offset:1px}.tool-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.tool{border:1px solid var(--line);background:white;padding:7px 9px;font-size:11px;font-weight:600;min-height:34px}.tool:hover{border-color:#848980;background:#f2f3ef}.tool[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:white}.size-label{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-right:6px}input[type=range]{width:54px;accent-color:var(--ink)}
 aside{min-width:0}.note-card{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:13px 0 14px}.note-card h2{font-size:17px;line-height:1.45;margin:8px 0}.note-card p{font-size:12px}.small-rule{height:1px;background:var(--line);margin:15px 0}.mode-switch{display:flex;gap:6px}.mode-switch button{flex:1;padding:8px 5px}.variation-button{display:block;width:100%;border:0;background:none;text-align:left;color:var(--accent);padding:10px 0 0;font-size:12px;font-weight:600}.constraint{border-left:2px solid var(--accent);padding:7px 10px;background:#eceffa;margin-top:10px}.caption-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin:16px 0 7px}.caption-label span{font-size:11px;font-weight:400;color:var(--muted)}#caption{border:1px solid var(--line);background:white;width:100%;padding:10px;font-size:12px;border-radius:0}#caption::placeholder{color:#80857b}.primary{display:inline-flex;align-items:center;justify-content:center;gap:20px;border:1px solid var(--ink);background:var(--ink);color:white;padding:10px 14px;font-size:12px;font-weight:700}.primary:hover{background:#3b4038;border-color:#3b4038}.full{width:100%;justify-content:space-between;margin-top:10px;min-height:40px}.save-note{font-size:11px;line-height:1.6;margin-top:8px}
 .week-strip{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0;margin:20px 0 24px}.week-strip h2{font-size:13px}.week-strip p{font-size:11px;margin-top:3px}.week-days{display:flex;gap:9px}.week-day{text-align:center;min-width:32px}.week-day span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}.week-day strong{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line);background:white;font-size:12px;font-weight:600}.week-day.complete strong{background:var(--ink);border-color:var(--ink);color:white}.week-day.today strong{outline:1px solid var(--accent);outline-offset:2px}
@@ -54,3 +54,25 @@ footer{max-width:1060px;margin:auto;padding:16px 24px;display:flex;align-items:c
 @media(max-width:620px){#profiles>.section-intro{flex-wrap:wrap;align-items:flex-start}.community-section-heading{gap:8px}.following-filter{font-size:11px}}
 
 .local-sharing{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:#fafaf8}.local-sharing>span{font-size:11px;color:var(--muted)}.local-sharing .tool{white-space:normal;text-align:left}.local-sharing.is-public>span{color:var(--accent);font-weight:600}.local-sharing.is-public .tool{border-color:var(--accent)}.local-sharing .tool:disabled{opacity:.55;cursor:wait}
+
+/* Let portrait tablets use the full drawing width; retain the compact desktop. */
+@media(max-width:900px){
+  .header{flex-wrap:wrap;gap:0;padding-top:12px}
+  .header nav{width:100%;justify-content:space-between;gap:8px;min-height:44px;margin-top:5px}
+  .drawing-layout{grid-template-columns:minmax(0,1fr)}
+  .drawing-layout aside{display:contents}
+  .note-card{order:1}.studio{order:2}.caption-label{order:3}#caption{order:4}.full{order:5}.save-note{order:6}
+  .search-form>div{flex-wrap:wrap}
+  .search-form input{flex:1 1 150px;min-width:0}
+}
+/* Larger controls for fingers and pens, including tablets in landscape. */
+@media(any-pointer:coarse){
+  button,.primary,.tool,.card-actions .tool,.drawing-toolbox .tool,.like,select,.variation-button{min-height:44px}
+  .swatch{width:36px;height:44px}
+  .colors{gap:10px;flex-wrap:wrap}
+  .size-label{min-height:44px}
+  .size-label input{height:44px;min-width:80px}
+  .following-filter{min-height:44px}
+  input:not([type=checkbox]):not([type=range]),select,#caption,.social-form input,.search-form input{font-size:16px}
+  .header nav a{min-height:44px}
+}
